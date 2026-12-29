@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Audio Dial",
+  "Version": "0.1.0.0",
+  "Author": "Shibiko",
+  "Description": "Turn a dial to switch the Windows output between two devices; press to mute.",
+  "UUID": "com.shibiko.audiodial",
+  "Category": "Audio Dial",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/marketplace",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "Name": "Output Switch",
+      "UUID": "com.shibiko.audiodial.output-switch",
+      "Icon": "imgs/action",
+      "Tooltip": "Turn right for device A, left for device B. Press to mute.",
+      "PropertyInspectorPath": "ui/output_switch.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/output_switch.json",
+        "Icon": "imgs/speaker",
+        "TriggerDescription": {
+          "Rotate": "Switch output",
+          "Push": "Mute",
+          "Touch": "Mute"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/speaker"
+        }
+      ],
+      "UserTitleEnabled": false
+    }
+  ]
+}

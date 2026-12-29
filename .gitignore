@@ -1,0 +1,7 @@
+node_modules/
+helper/bin/
+helper/obj/
+com.shibiko.audiodial.sdPlugin/bin/
+com.shibiko.audiodial.sdPlugin/logs/
+com.shibiko.audiodial.sdPlugin/ui/*.js
+com.shibiko.audiodial.sdPlugin/ui/*.css

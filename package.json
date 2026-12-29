@@ -1,0 +1,69 @@
+{
+  "name": "streamdeck_audio_dial",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stream Deck + dial that switches the Windows output device between two picks and mutes on press.",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm run build:helper && pnpm run build:plugin && pnpm run build:inspector",
+    "build:helper": "dotnet publish helper/AudioHelper.csproj -c Release -o com.shibiko.audiodial.sdPlugin/bin --nologo",
+    "build:plugin": "vite build --mode plugin",
+    "build:inspector": "vite build --mode inspector",
+    "typecheck": "tsc",
+    "lint": "eslint --max-warnings 0 . && jscpd && knip",
+    "test": "vitest run",
+    "check:helper": "node scripts/helper_live_check.ts",
+    "validate": "streamdeck validate com.shibiko.audiodial.sdPlugin",
+    "link": "streamdeck link com.shibiko.audiodial.sdPlugin",
+    "restart": "streamdeck restart com.shibiko.audiodial"
+  },
+  "jscpd": {
+    "path": [
+      "src",
+      "tests",
+      "scripts",
+      "lint_rules"
+    ],
+    "threshold": 0,
+    "minTokens": 40,
+    "reporters": [
+      "console"
+    ],
+    "exitCode": 1
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.31.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.31.0",
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.9"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.8",
+    "@elgato/utils": "0.7.2",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.1",
+    "@types/estree": "^1.0.11",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "jscpd": "^5.5.0",
+    "knip": "^6.59.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sass": "^2.3.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "zustand": "^5.1.1"
+  }
+}
