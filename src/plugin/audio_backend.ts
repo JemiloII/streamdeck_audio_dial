@@ -6,7 +6,8 @@ export type AudioBackend = {
   list(): Promise<PlaybackDevice[] | null>;
   current(): Promise<OutputDevice | null>;
   setDefault(deviceId: string): Promise<OutputDevice | null>;
-  toggleMute(): Promise<boolean | null>;
+  adjustVolume(delta: number): Promise<OutputDevice | null>;
+  toggleMute():Promise<boolean | null>;
   onChange(listener: DeviceListener): void;
 };
 

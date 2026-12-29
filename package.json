@@ -2,7 +2,8 @@
   "name": "streamdeck_audio_dial",
   "version": "0.1.0",
   "private": true,
-  "description": "Stream Deck + dial that switches the Windows output device between two picks and mutes on press.",
+  "license": "MIT",
+  "description": "Stream Deck + dial for volume and mute; a screen tap switches the Windows output between two picks.",
   "type": "module",
   "scripts": {
     "build": "pnpm run build:helper && pnpm run build:plugin && pnpm run build:inspector",

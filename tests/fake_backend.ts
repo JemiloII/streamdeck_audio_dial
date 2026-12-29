@@ -7,9 +7,17 @@ import type { OutputDevice, PlaybackDevice } from '../src/shared/audio_types.ts'
 export const SPEAKERS: PlaybackDevice = { id: 'speakers-id', name: 'Speakers (Focusrite USB Audio)' };
 export const HEADSET: PlaybackDevice = { id: 'headset-id', name: 'Headphones (PRO X Wireless Gaming Headset)' };
 
+export function outputOf(device: PlaybackDevice): OutputDevice {
+  return {
+    ...device,
+    muted: false,
+    volume: 50,
+  };
+}
+
 export class FakeBackend implements AudioBackend {
   connected: PlaybackDevice[] = [SPEAKERS, HEADSET];
-  device: OutputDevice | null = { ...SPEAKERS, muted: false };
+  device: OutputDevice | null = outputOf(SPEAKERS);
   readonly listeners: DeviceListener[] = [];
   readonly setDefaultCalls: string[] = [];
 
@@ -29,7 +37,15 @@ export class FakeBackend implements AudioBackend {
       return Promise.resolve(null);
     }
 
-    this.device = { ...found, muted: false };
+    this.device = outputOf(found);
+
+    return Promise.resolve(this.device);
+  }
+
+  adjustVolume(delta: number): Promise<OutputDevice | null> {
+    if (this.device) {
+      this.device = { ...this.device, volume: this.device.volume + delta };
+    }
 
     return Promise.resolve(this.device);
   }
@@ -49,14 +65,21 @@ export class FakeBackend implements AudioBackend {
   }
 }
 
-export function fakeSurface(id = 'dial-1'): DialSurface & { shown: FeedbackPayload[] } {
+export function fakeSurface(id = 'dial-1'): DialSurface & { shown: FeedbackPayload[]; images: string[] } {
   const shown: FeedbackPayload[] = [];
+  const images: string[] = [];
 
   return {
     id,
     shown,
+    images,
     setFeedback: vi.fn((payload: FeedbackPayload) => {
       shown.push(payload);
+
+      return Promise.resolve();
+    }),
+    setImage: vi.fn((image: string) => {
+      images.push(image);
 
       return Promise.resolve();
     }),

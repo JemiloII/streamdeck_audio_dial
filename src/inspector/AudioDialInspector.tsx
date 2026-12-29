@@ -5,8 +5,8 @@ import './AudioDialInspector.scss';
 export function AudioDialInspector() {
   return (
     <main className="audio-dial-inspector">
-      <DevicePicker slot="deviceA" label="Device A" hint="Turn the dial right" />
-      <DevicePicker slot="deviceB" label="Device B" hint="Turn the dial left" />
+      <DevicePicker slot="deviceA" label="Device A" />
+      <DevicePicker slot="deviceB" label="Device B" />
       <StatusNote />
     </main>
   );

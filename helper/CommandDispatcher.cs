@@ -37,6 +37,7 @@ internal sealed class CommandDispatcher(AudioEndpoints endpoints)
             "list" => List(id),
             "get" => Get(id),
             "setDefault" => SetDefault(id, Text(request, "deviceId")),
+            "adjustVolume" => AdjustVolume(id, Number(request, "delta")),
             "toggleMute" => ToggleMute(id),
             _ => Failure(id, "unknownCommand"),
         };
@@ -69,6 +70,16 @@ internal sealed class CommandDispatcher(AudioEndpoints endpoints)
         return endpoints.SetDefault(deviceId) ? Success(id, "device", Json.Device(endpoints.GetDefault())) : Failure(id, "notFound");
     }
 
+    private JsonObject AdjustVolume(JsonNode? id, int? delta)
+    {
+        if (delta is not (>= -100 and <= 100))
+        {
+            return Failure(id, "badDelta");
+        }
+
+        return endpoints.AdjustVolume(delta.Value) ? Get(id) : Failure(id, "noDevice");
+    }
+
     private JsonObject ToggleMute(JsonNode? id)
     {
         var muted = endpoints.ToggleMute();
@@ -99,6 +110,11 @@ internal sealed class CommandDispatcher(AudioEndpoints endpoints)
     private static string? Text(JsonObject request, string field)
     {
         return request[field] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+    }
+
+    private static int? Number(JsonObject request, string field)
+    {
+        return request[field] is JsonValue value && value.TryGetValue<int>(out var number) ? number : null;
     }
 
     private static JsonNode? Parse(string line)

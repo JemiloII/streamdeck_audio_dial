@@ -17,7 +17,8 @@ type PendingRequest = {
 
 type HelperCommand =
   | { cmd: 'list' | 'get' | 'toggleMute' }
-  | { cmd: 'setDefault'; deviceId: string };
+  | { cmd: 'setDefault'; deviceId: string }
+  | { cmd: 'adjustVolume'; delta: number };
 
 export class AudioHelper implements AudioBackend {
   readonly #exePath: string;
@@ -67,15 +68,12 @@ export class AudioHelper implements AudioBackend {
     return this.#current;
   }
 
-  async setDefault(deviceId: string): Promise<OutputDevice | null> {
-    const reply = await this.#request({ cmd: 'setDefault', deviceId });
-    const device = reply?.ok ? parseOutputDevice(reply.body.device) : null;
+  setDefault(deviceId: string): Promise<OutputDevice | null> {
+    return this.#changeDevice({ cmd: 'setDefault', deviceId });
+  }
 
-    if (device) {
-      this.#update(device);
-    }
-
-    return device;
+  adjustVolume(delta: number): Promise<OutputDevice | null> {
+    return this.#changeDevice({ cmd: 'adjustVolume', delta });
   }
 
   async toggleMute(): Promise<boolean | null> {
@@ -91,6 +89,17 @@ export class AudioHelper implements AudioBackend {
     }
 
     return muted;
+  }
+
+  async #changeDevice(command: HelperCommand): Promise<OutputDevice | null> {
+    const reply = await this.#request(command);
+    const device = reply?.ok ? parseOutputDevice(reply.body.device) : null;
+
+    if (device) {
+      this.#update(device);
+    }
+
+    return device;
   }
 
   #spawn(): void {
@@ -209,7 +218,10 @@ export class AudioHelper implements AudioBackend {
   }
 
   #update(device: OutputDevice | null): void {
-    const unchanged = device?.id === this.#current?.id && device?.muted === this.#current?.muted;
+    const previous = this.#current;
+    const sameDevice = device?.id === previous?.id;
+    const sameSound = device?.muted === previous?.muted && device?.volume === previous?.volume;
+    const unchanged = sameDevice && sameSound;
     this.#current = device;
 
     if (unchanged) {

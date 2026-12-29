@@ -4,7 +4,7 @@ namespace AudioHelper;
 
 internal sealed record PlaybackDevice(string Id, string Name);
 
-internal sealed record DefaultDevice(string Id, string Name, bool Muted);
+internal sealed record DefaultDevice(string Id, string Name, bool Muted, int Volume);
 
 internal sealed class AudioEndpoints
 {
@@ -48,9 +48,36 @@ internal sealed class AudioEndpoints
             }
 
             var muted = false;
-            Volume(device)?.GetMute(out muted);
+            var level = 0f;
+            var volume = Volume(device);
+            volume?.GetMute(out muted);
+            volume?.GetMasterVolumeLevelScalar(out level);
 
-            return new DefaultDevice(id, FriendlyName(device), muted);
+            return new DefaultDevice(id, FriendlyName(device), muted, ToPercent(level));
+        }
+    }
+
+    public bool AdjustVolume(int delta)
+    {
+        lock (gate)
+        {
+            var device = DefaultEndpoint();
+            var volume = device is null ? null : Volume(device);
+
+            if (volume is null || volume.GetMasterVolumeLevelScalar(out var level) != 0)
+            {
+                return false;
+            }
+
+            var context = Guid.Empty;
+            var percent = Math.Clamp(ToPercent(level) + delta, 0, 100);
+
+            if (delta > 0)
+            {
+                volume.SetMute(false, ref context);
+            }
+
+            return volume.SetMasterVolumeLevelScalar(percent / 100f, ref context) == 0;
         }
     }
 
@@ -149,6 +176,8 @@ internal sealed class AudioEndpoints
 
         return devices;
     }
+
+    private static int ToPercent(float level) => (int)Math.Round(level * 100);
 
     private static IAudioEndpointVolume? Volume(IMMDevice device)
     {

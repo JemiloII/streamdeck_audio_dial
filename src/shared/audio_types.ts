@@ -7,6 +7,7 @@ export type OutputDevice = {
   id: string;
   name: string;
   muted: boolean;
+  volume: number;
 };
 
 export type OutputSwitchSettings = {
@@ -51,11 +52,15 @@ export function parseDeviceList(value: unknown): PlaybackDevice[] | null {
 export function parseOutputDevice(value: unknown): OutputDevice | null {
   const device = parsePlaybackDevice(value);
 
-  if (!device || !isRecord(value) || typeof value.muted !== 'boolean') {
+  if (!device || !isRecord(value) || typeof value.muted !== 'boolean' || typeof value.volume !== 'number') {
     return null;
   }
 
-  return { ...device, muted: value.muted };
+  return {
+    ...device,
+    muted: value.muted,
+    volume: value.volume,
+  };
 }
 
 export function parseSettings(value: unknown): OutputSwitchSettings {

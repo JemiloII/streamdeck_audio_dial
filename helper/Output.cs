@@ -40,6 +40,7 @@ internal static class Json
             ["id"] = device.Id,
             ["name"] = device.Name,
             ["muted"] = device.Muted,
+            ["volume"] = device.Volume,
         };
     }
 }

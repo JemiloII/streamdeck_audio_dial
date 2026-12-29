@@ -14,7 +14,7 @@ function statusText(status: string, deviceCount: number): string {
     return 'No playback devices found. Plug one in, then select the dial again.';
   }
 
-  return 'Press or tap the dial to mute or unmute the current device.';
+  return 'Turn the dial for volume, press it to mute, tap the screen to switch between A and B.';
 }
 
 export function StatusNote() {

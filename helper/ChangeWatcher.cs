@@ -97,11 +97,11 @@ internal sealed class ChangeWatcher(AudioEndpoints endpoints, LineWriter output)
             return;
         }
 
-        if (current is not null && current.Muted != previous?.Muted)
+        if (current != previous)
         {
             output.Write(new JsonObject
             {
-                ["event"] = "muteChanged",
+                ["event"] = "volumeChanged",
                 ["device"] = Json.Device(current),
             });
         }

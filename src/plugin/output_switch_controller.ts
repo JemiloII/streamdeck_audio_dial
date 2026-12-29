@@ -1,21 +1,16 @@
 import type { FeedbackPayload } from '@elgato/streamdeck';
 import type { OutputDevice, OutputSwitchSettings } from '../shared/audio_types.ts';
 import type { AudioBackend, PluginLogger } from './audio_backend.ts';
-import { deviceFeedback, noticeFeedback } from './dial_feedback.ts';
-import { planSwitch } from './switch_plan.ts';
+import { deviceFeedback, deviceIcon } from './dial_feedback.ts';
+import { nextDeviceId } from './switch_plan.ts';
 
 const NOTICE_MS = 2000;
-const MAX_QUEUED_ROUNDS = 4;
+const VOLUME_STEP = 3;
 
 export type DialSurface = {
   id: string;
   setFeedback(payload: FeedbackPayload): Promise<void>;
-};
-
-export type RotateRequest = {
-  surface: DialSurface;
-  ticks: number;
-  settings: OutputSwitchSettings;
+  setImage(image: string): Promise<void>;
 };
 
 export class OutputSwitchController {
@@ -24,8 +19,7 @@ export class OutputSwitchController {
   readonly #surfaces = new Map<string, DialSurface>();
   readonly #notices = new Map<string, NodeJS.Timeout>();
   readonly #warnedMissing = new Set<string>();
-  #queued: RotateRequest | null = null;
-  #busy = false;
+  #switching = false;
 
   constructor(backend: AudioBackend, logger: PluginLogger) {
     this.#backend = backend;
@@ -45,19 +39,30 @@ export class OutputSwitchController {
     this.#clearNotice(surfaceId);
   }
 
-  async rotate(request: RotateRequest): Promise<void> {
-    if (this.#busy) {
-      this.#queued = request;
+  async adjustVolume(surface: DialSurface, ticks: number): Promise<void> {
+    const device = await this.#backend.adjustVolume(ticks * VOLUME_STEP);
+
+    if (!device) {
+      await this.#notice(surface, 'No output device');
 
       return;
     }
 
-    this.#busy = true;
+    this.#clearNotice(surface.id);
+    await this.#renderAll(device);
+  }
+
+  async switchDevice(surface: DialSurface, settings: OutputSwitchSettings): Promise<void> {
+    if (this.#switching) {
+      return;
+    }
+
+    this.#switching = true;
 
     try {
-      await this.#drain(request);
+      await this.#switchToNext(surface, settings);
     } finally {
-      this.#busy = false;
+      this.#switching = false;
     }
   }
 
@@ -75,31 +80,17 @@ export class OutputSwitchController {
     await this.#renderAll(device);
   }
 
-  async #drain(first: RotateRequest): Promise<void> {
-    let next: RotateRequest | null = first;
-
-    for (let round = 0; next && round < MAX_QUEUED_ROUNDS; round++) {
-      this.#queued = null;
-      await this.#applyRotation(next);
-      next = this.#queued;
-    }
-
-    this.#queued = null;
-  }
-
-  async #applyRotation({ surface, ticks, settings }: RotateRequest): Promise<void> {
+  async #switchToNext(surface: DialSurface, settings: OutputSwitchSettings): Promise<void> {
     const current = await this.#backend.current();
-    const plan = planSwitch(ticks, settings, current?.id ?? null);
+    const deviceId = nextDeviceId(settings, current?.id ?? null);
 
-    if (plan.kind === 'unset') {
-      await this.#notice(surface, 'Pick devices in settings');
+    if (!deviceId) {
+      await this.#notice(surface, 'Pick two devices');
 
       return;
     }
 
-    if (plan.kind === 'switch') {
-      await this.#switchTo(surface, plan.deviceId);
-    }
+    await this.#switchTo(surface, deviceId);
   }
 
   async #switchTo(surface: DialSurface, deviceId: string): Promise<void> {
@@ -136,7 +127,7 @@ export class OutputSwitchController {
     const timer = setTimeout(() => this.#endNotice(surface), NOTICE_MS);
     this.#notices.set(surface.id, timer);
 
-    await surface.setFeedback(noticeFeedback(message));
+    await surface.setFeedback({ title: message });
   }
 
   #endNotice(surface: DialSurface): void {
@@ -163,6 +154,6 @@ export class OutputSwitchController {
       return;
     }
 
-    await surface.setFeedback(deviceFeedback(device));
+    await Promise.all([surface.setImage(deviceIcon(device)), surface.setFeedback(deviceFeedback(device))]);
   }
 }

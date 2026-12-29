@@ -5,6 +5,7 @@ import type { OutputDevice } from '../src/shared/audio_types.ts';
 
 const EVENT_WAIT_MS = 3000;
 const POLL_STEP_MS = 50;
+const VOLUME_DELTA = 3;
 const helperPath = fileURLToPath(new URL('../com.shibiko.audiodial.sdPlugin/bin/audio_helper.exe', import.meta.url));
 const logger = {
   info: (message: string) => console.log(message),
@@ -61,11 +62,26 @@ async function checkMute(original: OutputDevice): Promise<void> {
   check('toggleMute restored mute', back === original.muted);
 }
 
+async function checkVolume(original: OutputDevice): Promise<void> {
+  const delta = original.volume >= VOLUME_DELTA ? -VOLUME_DELTA : VOLUME_DELTA;
+  const moved = await helper.adjustVolume(delta);
+  check(`adjustVolume moved volume by ${delta}`, moved?.volume === original.volume + delta);
+
+  const back = await helper.adjustVolume(-delta);
+  check(`adjustVolume moved volume back to ${original.volume}`, back?.volume === original.volume);
+}
+
 async function restore(original: OutputDevice): Promise<void> {
   const now = await helper.current();
 
   if (now?.id !== original.id) {
     await helper.setDefault(original.id);
+  }
+
+  const restored = await helper.current();
+
+  if (restored && restored.volume !== original.volume) {
+    await helper.adjustVolume(original.volume - restored.volume);
   }
 
   const after = await helper.current();
@@ -75,7 +91,8 @@ async function restore(original: OutputDevice): Promise<void> {
   }
 
   const final = await helper.current();
-  check('original device and mute state restored', final?.id === original.id && final.muted === original.muted);
+  const sameSound = final?.muted === original.muted && final.volume === original.volume;
+  check('original device, volume and mute state restored', final?.id === original.id && sameSound);
 }
 
 async function main(): Promise<void> {
@@ -96,6 +113,7 @@ async function main(): Promise<void> {
   try {
     await checkSwitching(original);
     await checkMute(original);
+    await checkVolume(original);
   } finally {
     await restore(original);
     helper.stop();

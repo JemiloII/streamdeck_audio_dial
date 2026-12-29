@@ -3,7 +3,7 @@
   "Name": "Audio Dial",
   "Version": "0.1.0.0",
   "Author": "Shibiko",
-  "Description": "Turn a dial to switch the Windows output between two devices; press to mute.",
+  "Description": "Turn a dial for volume, press to mute, tap the screen to switch the Windows output between two devices.",
   "UUID": "com.shibiko.audiodial",
   "Category": "Audio Dial",
   "CategoryIcon": "imgs/category",
@@ -27,18 +27,18 @@
       "Name": "Output Switch",
       "UUID": "com.shibiko.audiodial.output-switch",
       "Icon": "imgs/action",
-      "Tooltip": "Turn right for device A, left for device B. Press to mute.",
+      "Tooltip": "Turn for volume, press to mute, tap the screen to switch output.",
       "PropertyInspectorPath": "ui/output_switch.html",
       "Controllers": [
         "Encoder"
       ],
       "Encoder": {
-        "layout": "layouts/output_switch.json",
+        "layout": "$B1",
         "Icon": "imgs/speaker",
         "TriggerDescription": {
-          "Rotate": "Switch output",
-          "Push": "Mute",
-          "Touch": "Mute"
+          "Rotate": "Adjust",
+          "Push": "Mute/unmute",
+          "Touch": "Switch output"
         }
       },
       "States": [

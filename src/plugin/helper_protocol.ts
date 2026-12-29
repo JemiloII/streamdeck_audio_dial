@@ -7,7 +7,7 @@ export type HelperReply = {
 };
 
 type HelperEvent = {
-  event: 'defaultChanged' | 'muteChanged';
+  event: 'defaultChanged' | 'volumeChanged';
   device: OutputDevice | null;
 };
 
@@ -18,7 +18,7 @@ export type HelperMessage =
 function parseEvent(body: Record<string, unknown>): HelperMessage | null {
   const { event, device } = body;
 
-  if (event !== 'defaultChanged' && event !== 'muteChanged') {
+  if (event !== 'defaultChanged' && event !== 'volumeChanged') {
     return null;
   }
 

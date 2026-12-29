@@ -10,7 +10,7 @@ import streamDeck, {
 import type { JsonValue } from '@elgato/utils';
 import { DEVICE_LIST_REQUEST, isRecord, parseSettings, type OutputSwitchSettings } from '../shared/audio_types.ts';
 import type { AudioBackend } from './audio_backend.ts';
-import type { OutputSwitchController, RotateRequest } from './output_switch_controller.ts';
+import type { OutputSwitchController } from './output_switch_controller.ts';
 
 const OUTPUT_SWITCH_UUID = 'com.shibiko.audiodial.output-switch';
 
@@ -36,13 +36,7 @@ export class OutputSwitch extends SingletonAction<OutputSwitchSettings> {
   }
 
   override async onDialRotate(ev: DialRotateEvent<OutputSwitchSettings>): Promise<void> {
-    const request: RotateRequest = {
-      surface: ev.action,
-      ticks: ev.payload.ticks,
-      settings: parseSettings(ev.payload.settings),
-    };
-
-    await this.#controller.rotate(request);
+    await this.#controller.adjustVolume(ev.action, ev.payload.ticks);
   }
 
   override async onDialDown(ev: DialDownEvent<OutputSwitchSettings>): Promise<void> {
@@ -50,7 +44,7 @@ export class OutputSwitch extends SingletonAction<OutputSwitchSettings> {
   }
 
   override async onTouchTap(ev: TouchTapEvent<OutputSwitchSettings>): Promise<void> {
-    await this.#controller.toggleMute(ev.action);
+    await this.#controller.switchDevice(ev.action, parseSettings(ev.payload.settings));
   }
 
   override async onSendToPlugin(ev: SendToPluginEvent<JsonValue, OutputSwitchSettings>): Promise<void> {
